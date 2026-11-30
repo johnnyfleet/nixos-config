@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   inputs,
   system,
@@ -70,7 +71,12 @@
   ];
 
   # See https://github.com/Misterio77/nix-config/blob/main/home/gabriel/features/desktop/common/firefox.nix for tips
-  programs.firefox.enable = true;
+  programs.firefox = {
+    enable = true;
+    # XDG location (the default from home.stateVersion 26.05). Profiles were
+    # moved here from ~/.mozilla/firefox.
+    configPath = "${config.xdg.configHome}/mozilla/firefox";
+  };
 
   services.flameshot = {
     enable = true;
