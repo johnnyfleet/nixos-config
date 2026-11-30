@@ -231,7 +231,7 @@
       devTools = ./home/john/optional/dev-tools.nix;
       gaming = ./home/john/optional/gaming.nix;
       regularPrograms = ./home/john/optional/regular-programs.nix;
-      workApplications = ./home/john/optional/work-applications.nix;
+      #workApplications = ./home/john/optional/work-applications.nix;
       vmTools = ./home/john/optional/vm-tools.nix;
       obsStudio = ./home/john/optional/obs-studio.nix;
       plasmaManager = ./home/john/optional/plasma-manager.nix;
