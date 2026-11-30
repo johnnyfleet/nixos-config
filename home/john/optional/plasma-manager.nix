@@ -4,6 +4,22 @@
   ...
 }: {
   #imports = [ <plasma-manager/modules> ];
+  imports = [../../common/optional/baloo-excludes.nix];
+
+  # Baloo was indexing ~375k files (3.5 GiB index) incl. Insync, Development
+  # and game data. Exclude bulky, churny trees.
+  modules.baloo.excludeFolders = map (d: "${config.home.homeDirectory}/${d}/") [
+    "Insync"
+    "Development"
+    "Games"
+    ".local/share/Steam"
+    ".local/share/mcpelauncher"
+    ".local/share/bedrock-on-linux"
+    ".local/share/umu"
+    ".local/share/uv"
+    ".local/share/pipx"
+    "tmp"
+  ];
 
   home.file.".local/share/icons/trello.svg".source = ../../../icons/trello.svg;
   home.file.".local/share/icons/github.svg".source = ../../../icons/github.svg;

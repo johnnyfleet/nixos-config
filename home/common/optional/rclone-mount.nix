@@ -24,6 +24,8 @@
 with lib; let
   cfg = config.modules.rcloneMount;
 in {
+  imports = [./baloo-excludes.nix];
+
   options.modules.rcloneMount = {
     enable = mkEnableOption "rclone FUSE mount of a cloud remote with a VFS cache";
 
@@ -118,7 +120,7 @@ in {
     }
 
     (mkIf (cfg.excludeFromBaloo && config.programs.plasma.enable) {
-      programs.plasma.configFile.baloofilerc.General."exclude folders" = "${cfg.mountPoint}/";
+      modules.baloo.excludeFolders = ["${cfg.mountPoint}/"];
     })
   ]);
 }
