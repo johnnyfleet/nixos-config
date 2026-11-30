@@ -20,6 +20,10 @@
 
   services.desktopManager.plasma6.enable = true;
 
+  # Don't let a hung user app block shutdown/reboot for the default 90s.
+  # Seen: teams-for-linux flatpak scope and plasmashell ignoring SIGTERM.
+  systemd.user.settings.Manager.DefaultTimeoutStopSec = "10s";
+
   # Set up Chrome (and other Ozone based apps) to use Wayland natively vs. XWayland.
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
