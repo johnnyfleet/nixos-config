@@ -2,7 +2,23 @@
   pkgs,
   config,
   ...
-}: {
+}: let
+  desktopLnfId = "nz.crossworks.breezedark-desktop";
+  desktopLnf = pkgs.runCommand desktopLnfId {nativeBuildInputs = [pkgs.jq];} ''
+    src=${pkgs.kdePackages.plasma-workspace}/share/plasma/look-and-feel/org.kde.breezedark.desktop
+    mkdir -p $out
+    cp -r --no-preserve=mode $src/contents $out/
+    jq '.KPlugin.Id = "${desktopLnfId}"
+        | .KPlugin.Name = "Breeze Dark (Desktop layout)"
+        | .KPlugin |= with_entries(select(.key | startswith("Name[") | not))' \
+      $src/metadata.json > $out/metadata.json
+    cat >> $out/contents/defaults <<'EOF'
+
+    [Desktop][org.kde.plasma.desktop]
+    Containment=org.kde.desktopcontainment
+    EOF
+  '';
+in {
   #imports = [ <plasma-manager/modules> ];
   imports = [../../common/optional/baloo-excludes.nix];
 
@@ -20,6 +36,13 @@
     ".local/share/pipx"
     "tmp"
   ];
+
+  # Breeze Dark look-and-feel, but new desktop containments (new screens,
+  # activities) use the "Desktop" layout instead of "Folder View". Plasma reads
+  # the default containment from the active LnF's defaults
+  # ([Desktop][org.kde.plasma.desktop] Containment=); anything not in this
+  # package falls back to org.kde.breeze.desktop.
+  home.file.".local/share/plasma/look-and-feel/${desktopLnfId}".source = desktopLnf;
 
   home.file.".local/share/icons/trello.svg".source = ../../../icons/trello.svg;
   home.file.".local/share/icons/github.svg".source = ../../../icons/github.svg;
@@ -77,7 +100,7 @@
     #
     workspace = {
       clickItemTo = "select";
-      lookAndFeel = "org.kde.breezedark.desktop";
+      lookAndFeel = desktopLnfId;
       cursor.theme = "Bibata-Modern-Ice";
       iconTheme = "breeze-dark";
       #wallpaper = "${pkgs.kdePackages.plasma-workspace-wallpapers}/share/wallpapers/Patak/contents/images/1080x1920.png";
