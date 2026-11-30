@@ -15,11 +15,14 @@
       enableBashIntegration = true;
       enableZshIntegration = true;
       nix-direnv.enable = true;
+      # Hide the noisy "direnv: export +AR +CC ..." diff line. Loading
+      # messages, errors and blocked-.envrc warnings are still shown.
+      config.global.hide_env_diff = true;
     };
   };
 
   home.packages = with pkgs; [
-    gemini-cli
+    antigravity-cli # `agy`, Google's replacement for gemini-cli
     #warp-terminal
     #windsurf # AI IDE
     claude-code

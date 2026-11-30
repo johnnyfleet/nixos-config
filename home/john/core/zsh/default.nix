@@ -18,7 +18,7 @@
       export MANPAGER='nvim +Man!'
       export GROFF_NO_SGR=1
       gem() {
-        gemini -p "$*"
+        agy -p "$*"
       }
       mkcd() { mkdir -p "$1" && cd "$1"; }
 
