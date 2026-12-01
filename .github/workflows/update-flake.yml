@@ -74,5 +74,5 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add flake.lock
-          git commit -m "chore: regular updates"
+          git commit -m "chore(flake): update inputs"
           git push
