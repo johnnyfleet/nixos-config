@@ -1,3 +1,8 @@
+# Install both hook types with: pre-commit install
+default_install_hook_types: [pre-commit, commit-msg]
+# Formatters/linters only run on the pre-commit stage, not on commit messages.
+default_stages: [pre-commit]
+
 repos:
   - repo: local
     hooks:
@@ -31,3 +36,14 @@ repos:
         exclude: '\.nix$'
       - id: check-yaml
       - id: check-added-large-files
+
+  # Enforce Conventional Commits on the commit message.
+  # Format: <type>(<optional scope>)!: <subject>
+  # Suggested scopes: hosts (john-laptop, sony-laptop, iso, minecraft-server)
+  # or areas (flake, plasma, zsh, vscode, sops, overlays, ci).
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [feat, fix, perf, refactor, chore, docs, style, build, ci, test, revert]
