@@ -81,11 +81,11 @@ in {
   };
   */
 
-# Setup support for controlling Logitech mouse and customise buttons. 
-hardware.logitech.wireless = {
+  # Setup support for controlling Logitech mouse and customise buttons.
+  hardware.logitech.wireless = {
     enable = true;
     enableGraphical = true;
-}
+  };
 
   modules.steam = {
     enable = true;
