@@ -126,7 +126,15 @@
     # removed from nixpkgs (Nov 2026), so it's back on Wayland. If tearing after resume
     # returns, the X11 fallback is xfce-minimal.nix with xserver.deviceSection TearFree.
     # radeon.runpm=0 (hardware-configuration.nix) still covers the resume-corruption issue.
+
+    # Keep the SDDM greeter itself on X11. The Wayland greeter (kwin_wayland) shows a
+    # blank screen on this radeon GPU after logout/switch-user; autologin hides it at
+    # boot because the greeter is skipped. The user session stays Plasma Wayland.
+    sddm.wayland.enable = lib.mkForce false;
   };
+
+  # Xorg is needed for the X11 SDDM greeter above (not for the Plasma session).
+  services.xserver.enable = true;
 
   ########################## PACKAGES ##############################
 
