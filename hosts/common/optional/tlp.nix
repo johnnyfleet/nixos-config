@@ -30,7 +30,9 @@
       CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
 
       # HWP / EPP
-      CPU_HWP_ON_AC = "performance";
+      # 'balance_performance' instead of 'performance': with 'performance' all
+      # cores sat at 4.1 GHz while ~98% idle and the fan ran ~6500 RPM.
+      CPU_HWP_ON_AC = "balance_performance";
       CPU_HWP_ON_BAT = "balance_power";
       CPU_HWP_DYN_BOOST_ON_AC = 1;
       CPU_HWP_DYN_BOOST_ON_BAT = 1; # allow brief firmware-managed boost for snappy interactions
@@ -46,7 +48,10 @@
       CPU_MAX_PERF_ON_BAT = 55;
 
       # Platform profile (firmware dependent; harmless if unsupported)
-      PLATFORM_PROFILE_ON_AC = "performance";
+      # DYTC 'balanced' = quieter fan curve and lower idle temps. For heavy
+      # sustained work, temporarily write 'performance' to
+      # /sys/firmware/acpi/platform_profile.
+      PLATFORM_PROFILE_ON_AC = "balanced";
       PLATFORM_PROFILE_ON_BAT = "low-power"; # was balanced; saves more power
 
       # --- AC: keep everything wide open ---
