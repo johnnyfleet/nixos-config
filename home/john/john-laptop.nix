@@ -28,6 +28,9 @@
   # hand with `rclone config` — not managed by Nix.
   modules.rcloneMount.enable = true;
 
+  # FlightGear is slow to compile - only install it here, not on the sony laptop.
+  gaming.flightgear.enable = true;
+
   # Account ID / role name are sops secrets - see the kindo-aws-config template in
   # hosts/john-laptop/default.nix.
   kindo.s3 = {
