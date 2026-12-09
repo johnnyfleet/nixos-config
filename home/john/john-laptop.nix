@@ -22,6 +22,7 @@
     ./optional/obs-studio.nix # OBS Studio setup
     ../common/optional/rclone-mount.nix # Google Drive via rclone mount + VFS cache
     ./optional/kindo-s3.nix #sets up s3 remote mount (via SSO) for Kindo work.
+    ./optional/md-view.nix # stylesheet for md-view (see hosts/common/optional/md-view.nix)
   ];
 
   # Google Drive at ~/GoogleDrive. rclone.conf (remote `gdrive`) is created by

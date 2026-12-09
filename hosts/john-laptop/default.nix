@@ -49,6 +49,7 @@ in {
     ../common/optional/noise-cancelling.nix
     ../common/optional/openwhispr.nix
     ../common/optional/claude-desktop.nix
+    ../common/optional/md-view.nix # markdown viewer (pandoc -> browser) + fonts + default for .md
   ];
 
   # Trying Plasma Login Manager in place of SDDM (set by plasma-minimal.nix).
