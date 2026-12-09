@@ -21,7 +21,7 @@
 
     ##### Set up users
     ../common/users/john.nix
-    ../common/users/kiran.nix
+    #../common/users/kiran.nix # removed Dec 2026 - no longer uses this laptop
     #../common/users/guest.nix
 
     ##### Optional Configuration - Converted modules
@@ -36,10 +36,10 @@
     #../common/optional/gnome.nix
     ../common/optional/power-profiles.nix
     #../common/optional/tlp.nix
-    ../common/optional/plasma-minimal.nix
+    #../common/optional/plasma-minimal.nix
     ../common/optional/printing.nix
     #../common/optional/xfce-full.nix
-    #../common/optional/xfce-minimal.nix
+    ../common/optional/xfce-minimal.nix
     #../common/optional/minecraft-bedrock-client.nix
   ];
 
@@ -47,10 +47,7 @@
 
   modules._1password = {
     enable = true;
-    polkitPolicyOwners = [
-      "john"
-      "kiran"
-    ];
+    polkitPolicyOwners = ["john"];
   };
 
   # Docker disabled on this machine
@@ -114,27 +111,20 @@
 
   ########################### USERS ################################
 
-  services.displayManager = {
-    autoLogin = {
-      enable = true;
-      user = "kiran"; # replace with your username
-    };
+  # No autologin - LightDM greeter (xfce-minimal.nix) at boot.
+  services.displayManager.autoLogin.enable = false;
 
-    # Session comes from plasma-minimal.nix (Plasma Wayland). This host ran plasmax11
-    # (61ffbf8) because the HD 7650M's legacy `radeon` driver has no atomic KMS and KWin
-    # Wayland lost tear-free page flips across suspend/resume. Plasma's X11 session was
-    # removed from nixpkgs (Nov 2026), so it's back on Wayland. If tearing after resume
-    # returns, the X11 fallback is xfce-minimal.nix with xserver.deviceSection TearFree.
-    # radeon.runpm=0 (hardware-configuration.nix) still covers the resume-corruption issue.
+  ########################### DISPLAY ################################
 
-    # Keep the SDDM greeter itself on X11. The Wayland greeter (kwin_wayland) shows a
-    # blank screen on this radeon GPU after logout/switch-user; autologin hides it at
-    # boot because the greeter is skipped. The user session stays Plasma Wayland.
-    sddm.wayland.enable = lib.mkForce false;
-  };
-
-  # Xorg is needed for the X11 SDDM greeter above (not for the Plasma session).
-  services.xserver.enable = true;
+  # XFCE on X11 (xfce-minimal.nix). The HD 7650M is the only GPU on this VAIO (Intel iGPU
+  # is hidden by firmware) and its legacy `radeon` driver has no atomic KMS: under Plasma
+  # Wayland it corrupted the screen after suspend/resume and garbled Electron windows
+  # (1Password). Plasma's X11 session was removed from nixpkgs (Nov 2026), hence XFCE.
+  # TearFree in the radeon DDX gives vsync that survives resume (worked under plasmax11).
+  # radeon.runpm=0 (hardware-configuration.nix) covers the separate resume-corruption issue.
+  services.xserver.deviceSection = ''
+    Option "TearFree" "true"
+  '';
 
   ########################## PACKAGES ##############################
 
