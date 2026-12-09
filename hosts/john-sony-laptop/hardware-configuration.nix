@@ -35,18 +35,21 @@
   hardware.graphics.enable = true;
   hardware.enableRedistributableFirmware = true;
 
-  # Tell X/Wayland which driver to use for this card
-  services.xserver.videoDrivers = [
+  # Intel iGPU only. The HD 7650M (Turks, legacy `radeon` driver) caused window corruption
+  # in Electron apps (1Password) and display corruption after suspend/resume, so the driver
+  # is blacklisted and the dGPU is unused. To bring it back, drop the blacklist and re-add
+  # "radeon" to videoDrivers (plus "radeon.runpm=0" in kernelParams).
+  boot.blacklistedKernelModules = [
     "radeon"
-    "modesetting"
+    "amdgpu"
   ];
+  services.xserver.videoDrivers = ["modesetting"];
 
   # Support my HD7650M on sony laptop for Southern Islands (SI i.e. GCN 1) cards. Also make boot quiet.
   #boot.kernelParams = [ "radeon.si_support=0" "amdgpu.si_support=1" "quiet" "udev.log_level=3" ];
 
   # Acutally support for HD7650M is only on Turks which is pre GCN.
   boot.kernelParams = [
-    "radeon.runpm=0"
     "quiet"
     "udev.log_level=3"
   ];
