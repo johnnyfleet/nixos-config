@@ -69,6 +69,10 @@
     };
   };
 
+  # LightDM falls back to this when the user's saved session (AccountsService) is
+  # missing or "default" - without it, login fails with "failed to start session".
+  services.displayManager.defaultSession = "xfce";
+
   # Unlock the keyring at the LightDM login. Autologin is left to each host.
   security.pam.services.lightdm.enableGnomeKeyring = true;
 
