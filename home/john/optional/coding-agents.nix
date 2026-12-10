@@ -37,6 +37,7 @@ in {
   home.packages = with pkgs; [
     claude-code # log in interactively once: run `claude`, open the URL on the laptop
     herdr # agent multiplexer
+    python3 # allows herdr to suspend and resume sessions.
   ];
 
   # Read at shell start from /run/secrets - the token never enters the Nix store.
