@@ -118,6 +118,37 @@ To rotate one: `sops secrets/agent-box.yaml`, deploy, then open a new shell.
 The first boot decrypts the secrets with the pre-generated key and runs `tailscale up` with
 the auth key, so the VM shows up as `agent-box` (tagged `tag:agent`).
 
+## SSH access
+
+Only over Tailscale: port 22 on the LAN IP is dropped by the firewall, so `ssh john@<lan-ip>`
+just hangs. Use the VNC console in Unraid if Tailscale is down.
+
+**Tailscale SSH** is on (`services.tailscale.extraSetFlags = ["--ssh"]`). tailscaled answers
+port 22 on the tailnet IP itself and checks your tailnet identity against the ACL's `ssh`
+rules, so no SSH keys are involved. The default `ssh` rule only covers your own untagged
+devices (`autogroup:self`), not `tag:agent`. Add a rule to the tailnet policy (Access
+controls), or every tailnet SSH connection to the box is refused:
+
+```jsonc
+"ssh": [
+  // ...the existing autogroup:self rule...
+  {
+    "action": "accept",                 // "check" re-prompts in the browser every 12h -
+    "src":    ["autogroup:member"],     //   that breaks unattended nixos-rebuild deploys
+    "dst":    ["tag:agent"],
+    "users":  ["john"]                  // never root
+  }
+]
+```
+
+`autogroup:member` lets every member of your tailnet in. If others share the tailnet, use
+your login email instead. Then either of these works:
+
+```bash
+tailscale ssh john@agent-box
+ssh john@agent-box        # plain ssh to the tailnet name: also handled by Tailscale SSH
+```
+
 ## First login
 
 ```bash

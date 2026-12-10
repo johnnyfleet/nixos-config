@@ -41,6 +41,20 @@ in {
         users = ["john"];
       };
 
+      # Tailscale SSH: tailscaled takes over port 22 on the tailnet IP and authorises by
+      # tailnet identity + the ACL's "ssh" rules, so it needs a rule for dst tag:agent
+      # (see README) - without one every tailnet SSH connection is refused, including
+      # deploys. sshd keeps running but only sees tailnet traffic if this is turned off.
+      # extraSetFlags re-applies on every start, unlike extraUpFlags (first login only).
+      services.tailscale.extraSetFlags = ["--ssh"];
+      # nixpkgs only starts tailscaled-set alongside tailscaled, so `nixos-rebuild switch`
+      # wouldn't apply changed flags until a reboot. Keep it active after it exits and
+      # hang it off multi-user.target: switch then restarts it whenever its flags change.
+      systemd.services.tailscaled-set = {
+        wantedBy = ["multi-user.target"];
+        serviceConfig.RemainAfterExit = true;
+      };
+
       services.qemuGuest.enable = true;
 
       boot.loader.systemd-boot.enable = true; # Unraid VM uses OVMF (UEFI)
