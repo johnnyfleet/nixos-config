@@ -29,8 +29,9 @@ in {
 
         # Default model; change per session with `/models`. List options with
         # `opencode models openrouter`.
-        model = "openrouter/anthropic/claude-sonnet-4.5";
-        small_model = "openrouter/anthropic/claude-haiku-4.5"; # titles/summaries
+        # mkDefault: hosts can pick their own (agent-box uses DeepSeek).
+        model = lib.mkDefault "openrouter/anthropic/claude-sonnet-4.5";
+        small_model = lib.mkDefault "openrouter/anthropic/claude-haiku-4.5"; # titles/summaries
       }
       // lib.optionalAttrs (secret != null) {
         provider.openrouter.options.apiKey = "{file:${secret.path}}";

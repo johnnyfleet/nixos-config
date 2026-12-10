@@ -7,6 +7,7 @@
   imports = [
     ##### Core Configuration
     ./core/default.nix # required
+    ./desktop/default.nix # GUI-only bits (vscode, 1Password ssh agent, commit signing)
 
     ##### Optional Configuration
 

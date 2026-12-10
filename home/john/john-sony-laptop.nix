@@ -6,6 +6,7 @@
   imports = [
     #################### Required Configs ####################
     ./core/default.nix # required
+    ./desktop/default.nix # GUI-only bits (vscode, 1Password ssh agent, commit signing)
     #./optional/plasma-manager.nix # not used - this host runs XFCE now.
     ./optional/regular-programs.nix # Additional programs I usually have installed
     #./optional/additional-programs.nix # Additional programs I used to have but don't think I need right now.
