@@ -25,7 +25,7 @@
     john-sony-laptop = "age1rvdsvvrud5nw94d5fu78yy8zhtr6x5qg0gsukfj36a2cglywfusslw647p";
     minecraft-server = null;
     john-laptop-test = "age1vslyu40979e67dhn7dc6qatrnjl4qrrk82pfajtlz9wv45mcraeqshrncp";
-    agent-box = null; # placeholder until `sops-new-host agent-box`
+    agent-box = "age18g2sglq28a5f2mzxjzt9u3s77rudrk5ch3h6ld292w3vgdpu5gaqlaku5r";
     # sops-new-host inserts new hosts above this line
   };
 }
