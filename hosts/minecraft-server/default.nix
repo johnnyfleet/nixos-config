@@ -18,11 +18,8 @@ in {
     ./hardware-configuration.nix
     ./disk-config.nix
 
-    # Only the server-appropriate parts of core (core/configuration.nix pulls
-    # in pipewire, fonts, networkmanager and opens 22/tcp publicly).
-    ../common/core/gc-optimise.nix
-    ../common/core/overlays.nix
-    ../common/core/sops.nix
+    ../common/core/default.nix
+    ../common/server/default.nix
 
     ../common/users/john.nix
 
@@ -31,8 +28,9 @@ in {
 
   options.minecraftServer.testVm = lib.mkOption {
     type = lib.types.bool;
-    default = false;
-    description = "Set inside virtualisation.vmVariant: swaps secrets/R2/tailscale auth for local stand-ins.";
+    # The server profile sets modules.server.testVm in virtualisation.vmVariant.
+    default = config.modules.server.testVm;
+    description = "Swaps secrets/R2/tailscale auth for local stand-ins (on in the local test VM).";
   };
 
   config = lib.mkMerge [
@@ -67,49 +65,12 @@ in {
       };
 
       ######################### NETWORK / FIREWALL #################
-      # Matches the ufw rules on the Ubuntu box:
-      #   tailscale0: allow everything   public: 19132/udp only (no public SSH)
+      # Matches the ufw rules on the Ubuntu box (tailscale0: allow everything, public:
+      # 19132/udp only). core trusts tailscale0; ../common/server keeps SSH off the
+      # public interface, sets key-only auth, NOPASSWD sudo and zram.
+      # 19132/udp is opened by modules.minecraftBedrock.openFirewall.
 
       networking.hostName = "minecraft-server";
-      networking.nftables.enable = true;
-      networking.firewall = {
-        enable = true;
-        trustedInterfaces = ["tailscale0"];
-        allowedUDPPorts = [config.services.tailscale.port];
-        # 19132/udp is opened by modules.minecraftBedrock.openFirewall
-      };
-
-      services.tailscale.enable = true;
-
-      ######################### SSH ##############################
-
-      services.openssh = {
-        enable = true;
-        openFirewall = false; # reachable over tailscale only
-        settings = {
-          PasswordAuthentication = false;
-          KbdInteractiveAuthentication = false;
-          PermitRootLogin = "no";
-        };
-      };
-      services.fail2ban.enable = true;
-
-      # Key-only box, same as the Ubuntu `ubuntu` user (NOPASSWD sudo).
-      security.sudo.wheelNeedsPassword = false;
-
-      ######################### SYSTEM ###########################
-
-      time.timeZone = "Pacific/Auckland";
-      i18n.defaultLocale = "en_GB.UTF-8";
-
-      nix.settings = {
-        experimental-features = ["nix-command" "flakes"];
-        trusted-users = ["root" "john"]; # allows remote nixos-rebuild --target-host
-      };
-      nixpkgs.config.allowUnfree = true;
-
-      # 6 GB RAM and no swap on the Ubuntu box - give the bedrock server some headroom.
-      zramSwap.enable = true;
 
       environment.systemPackages = with pkgs; [
         btop
@@ -156,13 +117,10 @@ in {
         passwordFile = toString (pkgs.writeText "restic-test-password" "test-only-not-a-secret");
         initialize = true;
       };
-      # Port-forwarded SSH arrives on eth0, not tailscale0.
-      services.openssh.openFirewall = lib.mkForce true;
     })
 
     {
       virtualisation.vmVariant = {
-        minecraftServer.testVm = true;
         nixpkgs.hostPlatform = lib.mkForce "x86_64-linux"; # build/run natively on the laptop
         virtualisation = {
           graphics = false; # serial console in the terminal

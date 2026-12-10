@@ -225,6 +225,7 @@
       # Core modules (every host) + one profile per host type
       core = ./hosts/common/core/default.nix;
       desktop = ./hosts/common/desktop/default.nix;
+      server = ./hosts/common/server/default.nix;
     };
 
     # Export Home Manager modules for external use
