@@ -39,6 +39,7 @@ in {
       modules.docker = {
         enable = true;
         users = ["john"];
+        enableOnBoot = false;
       };
 
       # Tailscale SSH: tailscaled takes over port 22 on the tailnet IP and authorises by
