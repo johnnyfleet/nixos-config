@@ -4,6 +4,7 @@
   imports = [
     ./core/default.nix
     ./optional/coding-agents.nix # claude-code, opencode, herdr, tmux, direnv, gh
+    ./optional/login-banner.nix # figlet hostname on login + prompt segment
   ];
 
   # opencode defaults to DeepSeek on OpenRouter here (cheap routine work).
