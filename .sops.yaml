@@ -19,6 +19,13 @@ creation_rules:
           - *john-laptop
           - *john-laptop-test
           - *john-sony-laptop
+  - path_regex: (^|/)secrets/agent-box\.yaml$
+    key_groups:
+      - age:
+          - *breakglass
+          - *yk-17669500
+          - *yk-19256040
+          - *yk-23457070
   - path_regex: (^|/)secrets/john-laptop\.yaml$
     key_groups:
       - age:

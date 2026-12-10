@@ -231,6 +231,8 @@
     # Export Home Manager modules for external use
     homeManagerModules = {
       devTools = ./home/john/optional/dev-tools.nix;
+      codingAgents = ./home/john/optional/coding-agents.nix;
+      tmux = ./home/john/optional/tmux.nix;
       gaming = ./home/john/optional/gaming.nix;
       regularPrograms = ./home/john/optional/regular-programs.nix;
       #workApplications = ./home/john/optional/work-applications.nix;
@@ -248,6 +250,7 @@
       vm = self.nixosConfigurations.vm.config.system.build.toplevel;
       john-laptop = self.nixosConfigurations.john-laptop.config.system.build.toplevel;
       john-sony-laptop = self.nixosConfigurations.john-sony-laptop.config.system.build.toplevel;
+      agent-box = self.nixosConfigurations.agent-box.config.system.build.toplevel;
 
       # Formatting check
       formatting = pkgs.runCommand "check-formatting" {} ''
@@ -295,6 +298,36 @@
       modules = [
         disko.nixosModules.disko
         ./hosts/minecraft-server/default.nix
+      ];
+    };
+
+    # Headless VM on Unraid (big-john) for long-lived coding-agent sessions.
+    # Test locally: nix build .#nixosConfigurations.agent-box.config.system.build.vm
+    # See hosts/agent-box/README.md.
+    nixosConfigurations.agent-box = nixpkgs.lib.nixosSystem {
+      specialArgs = {inherit inputs system;};
+      modules = [
+        disko.nixosModules.disko
+        ./hosts/agent-box/default.nix
+        nix-index-database.nixosModules.nix-index
+        {programs.nix-index-database.comma.enable = true;}
+
+        home-manager.nixosModules.home-manager
+        {
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.backupFileExtension = "HMBackup";
+          home-manager.sharedModules = [
+            inputs.sops-nix.homeManagerModules.sops
+            nix-index-database.homeModules.nix-index
+          ];
+
+          home-manager.users.john = import ./home/john/agent-box.nix;
+          home-manager.extraSpecialArgs = {
+            inherit inputs;
+            system = "x86_64-linux";
+          };
+        }
       ];
     };
 
