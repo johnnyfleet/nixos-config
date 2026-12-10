@@ -45,12 +45,9 @@
 
   ############################ NETWORKING ########################
 
-  # Enable networking & tailscale
-  networking.networkmanager.enable = true;
+  # Tailscale everywhere. NetworkManager, avahi, exit-node routing and public SSH
+  # are desktop-only (../desktop).
   services.tailscale.enable = true;
-  services.tailscale.useRoutingFeatures = "client"; # Ensures that exit node functionality works. See: https://discourse.nixos.org/t/tailscale-exit-node-not-working-on-nixos/39897
-
-  services.avahi.enable = true;
 
   #Switch to more modern nftables implementation
   networking.nftables.enable = true;
@@ -63,9 +60,6 @@
 
     # allow the Tailscale UDP port through the firewall
     allowedUDPPorts = [config.services.tailscale.port];
-
-    # let you SSH in over the public internet
-    allowedTCPPorts = [22];
   };
 
   ############################## LOCALE ############################
@@ -97,53 +91,4 @@
   # Enable ssh & fail2ban
   services.sshd.enable = true;
   services.fail2ban.enable = true;
-
-  ############################ SOUND ##############################
-
-  # Enable sound with pipewire.
-  #sound.enable = true;
-  services.pulseaudio.enable = false;
-  security.rtkit.enable = true;
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
-    pulse.enable = true;
-    # If you want to use JACK applications, uncomment this
-    #jack.enable = true;
-
-    # use the example session manager (no others are packaged yet so this is enabled by default,
-    # no need to redefine it in your config for now)
-    #media-session.enable = true;
-  };
-
-  ############################ FONTS ##############################
-
-  # Configure system wide fonts.
-  fonts = {
-    enableDefaultPackages = true;
-    fontDir.enable = true;
-
-    packages = with pkgs; [
-      nerd-fonts.dejavu-sans-mono
-      nerd-fonts.jetbrains-mono
-      nerd-fonts.space-mono
-    ];
-  };
-
-  ######################## Enable Numlock ##########################
-
-  systemd.services.numLockOnTty = {
-    wantedBy = ["multi-user.target"];
-    serviceConfig = {
-      # /run/current-system/sw/bin/setleds -D +num < "$tty";
-      ExecStart = lib.mkForce (
-        pkgs.writeShellScript "numLockOnTty" ''
-          for tty in /dev/tty{1..6}; do
-              ${pkgs.kbd}/bin/setleds -D +num < "$tty";
-          done
-        ''
-      );
-    };
-  };
 }

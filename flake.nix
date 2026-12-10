@@ -222,8 +222,9 @@
       tlp = ./hosts/common/optional/tlp.nix;
       fwupd = ./hosts/common/optional/fwupd.nix;
 
-      # Core modules
+      # Core modules (every host) + one profile per host type
       core = ./hosts/common/core/default.nix;
+      desktop = ./hosts/common/desktop/default.nix;
     };
 
     # Export Home Manager modules for external use

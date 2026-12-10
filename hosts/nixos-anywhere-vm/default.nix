@@ -18,6 +18,7 @@
 
     ##### Core Configuration
     ../common/core/default.nix
+    ../common/desktop/default.nix
 
     ##### Set up users
     ../common/users/john.nix

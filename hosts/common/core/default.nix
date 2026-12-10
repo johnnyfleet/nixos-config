@@ -1,4 +1,5 @@
-# This imports all the standard config that should exist for all machines.
+# Config every machine gets, desktop or headless. Import ../desktop (GUI machines)
+# or ../server (headless boxes) alongside it.
 {
   config,
   pkgs,
@@ -10,8 +11,6 @@
     ./gc-optimise.nix
     ./overlays.nix
     ./regular-programs.nix
-    ./yubikey.nix
     ./sops.nix
-    #./desktop-regular-programs.nix
   ];
 }

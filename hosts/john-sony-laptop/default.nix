@@ -15,6 +15,7 @@
 
     ##### Core Configuration
     ../common/core/default.nix
+    ../common/desktop/default.nix
 
     ##### Disko setup
     ./disk-config.nix

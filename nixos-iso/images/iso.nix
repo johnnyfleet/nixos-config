@@ -13,7 +13,7 @@
 {
   imports = [
     ./base-config.nix
-    ../../hosts/common/core/yubikey.nix # pcscd + age-plugin-yubikey, for sops on a new machine
+    ../../hosts/common/desktop/yubikey.nix # pcscd + age-plugin-yubikey, for sops on a new machine
     ../../hosts/common/core/regular-programs.nix
     ../../hosts/common/optional/1password.nix
   ];
