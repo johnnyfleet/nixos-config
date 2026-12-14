@@ -23,6 +23,19 @@ Commit or stash unrelated WIP first.
 
 `nix flake check` also runs deploy-rs's schema/activation checks for every node.
 
+## tailscaled is never restarted by a deploy
+
+Deploys go over Tailscale SSH, and those sessions are children of `tailscaled.service`
+(`KillMode=control-group`). If a switch restarted tailscaled it would kill `activate-rs`
+partway through the activation, rollback watchdog included. The server profile therefore sets
+`systemd.services.tailscaled.restartIfChanged = false`: a switch shows "NOT restarting
+tailscaled.service" and a tailscale upgrade takes effect at the next reboot. To apply it
+sooner, run the restart outside the SSH session so it survives the drop:
+
+```bash
+ssh john@<host> 'sudo systemd-run --on-active=5 systemctl restart tailscaled'
+```
+
 ## Before risky changes
 
 1. Build it: `nix build .#nixosConfigurations.<host>.config.system.build.toplevel`

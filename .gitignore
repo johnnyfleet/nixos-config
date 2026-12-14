@@ -4,3 +4,5 @@ nixos-iso/result/
 result
 *.iso
 *.qcow2
+# direnv / nix-direnv cache (.envrc loads the devshell)
+.direnv/

@@ -38,6 +38,11 @@ in {
 
       zramSwap.enable = true;
 
+      # Deploys arrive over Tailscale SSH, whose sessions live in tailscaled's cgroup: a
+      # restart mid-switch kills the activation, including deploy-rs's rollback watchdog
+      # (docs/deploy.md). Keep the running daemon; a new tailscale takes over at next boot.
+      systemd.services.tailscaled.restartIfChanged = false;
+
       virtualisation.vmVariant.modules.server.testVm = true;
     }
 

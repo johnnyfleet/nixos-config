@@ -64,6 +64,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Remote deploys with magic rollback: if a deploy cuts off SSH, the host reverts itself.
+    # See docs/deploy.md.
+    deploy-rs = {
+      url = "github:serokell/deploy-rs";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Niri scrollable-tiling Wayland compositor.
     niri = {
       url = "github:YaLTeR/niri";
@@ -95,6 +102,7 @@
     disko,
     niri,
     claude-desktop,
+    deploy-rs,
     ...
   }: let
     system = "x86_64-linux";
@@ -171,6 +179,9 @@
           # Git hooks
           pre-commit
 
+          # Remote deploys (docs/deploy.md)
+          deploy-rs.packages.x86_64-linux.default
+
           # Secrets management (docs/sops.md)
           sops
           age
@@ -242,21 +253,37 @@
       rcloneMount = ./home/common/optional/rclone-mount.nix;
     };
 
+    # Remote deploys: `deploy .#<node>` (docs/deploy.md). Builds here, copies the closure
+    # over SSH, activates, then must reconnect over a fresh SSH session within
+    # confirmTimeout or the host rolls back to its previous generation.
+    deploy.nodes.agent-box = {
+      hostname = "agent-box"; # Tailscale MagicDNS
+      sshUser = "john"; # NOPASSWD sudo (server profile); root SSH is off
+      user = "root";
+      magicRollback = true;
+      autoRollback = true;
+      confirmTimeout = 60;
+      profiles.system.path =
+        deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.agent-box;
+    };
+
     # Flake checks for validation
     checks.x86_64-linux = let
       pkgs = import nixpkgs {system = "x86_64-linux";};
-    in {
-      # Verify all configurations build
-      vm = self.nixosConfigurations.vm.config.system.build.toplevel;
-      john-laptop = self.nixosConfigurations.john-laptop.config.system.build.toplevel;
-      john-sony-laptop = self.nixosConfigurations.john-sony-laptop.config.system.build.toplevel;
-      agent-box = self.nixosConfigurations.agent-box.config.system.build.toplevel;
+    in
+      deploy-rs.lib.x86_64-linux.deployChecks self.deploy
+      // {
+        # Verify all configurations build
+        vm = self.nixosConfigurations.vm.config.system.build.toplevel;
+        john-laptop = self.nixosConfigurations.john-laptop.config.system.build.toplevel;
+        john-sony-laptop = self.nixosConfigurations.john-sony-laptop.config.system.build.toplevel;
+        agent-box = self.nixosConfigurations.agent-box.config.system.build.toplevel;
 
-      # Formatting check
-      formatting = pkgs.runCommand "check-formatting" {} ''
-        ${pkgs.alejandra}/bin/alejandra --check ${./.} && touch $out
-      '';
-    };
+        # Formatting check
+        formatting = pkgs.runCommand "check-formatting" {} ''
+          ${pkgs.alejandra}/bin/alejandra --check ${./.} && touch $out
+        '';
+      };
 
     nixosConfigurations.vm = nixpkgs.lib.nixosSystem {
       specialArgs = {inherit inputs;};
