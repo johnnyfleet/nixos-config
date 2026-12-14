@@ -29,6 +29,7 @@ in {
     #../common/optional/syncthing.nix
     ../common/optional/steam.nix
     ../common/optional/virtualisation.nix
+    ../common/optional/qtqr.nix
 
     ##### Optional Configuration - Legacy modules (not yet converted)
     ../common/optional/flatpak.nix
@@ -108,6 +109,8 @@ in {
     enable = true;
     users = ["john"];
   };
+
+  modules.qtqr.enable = true;
 
   /*
      modules.voice-dictate = {

@@ -275,7 +275,24 @@
       command = "${statusLine}/bin/claude-statusline";
     };
     hooks = {
-      SessionStart = hook "clear";
+      # jq's `*` merge below replaces arrays wholesale, so any hook another tool
+      # adds to settings.json is wiped on every switch. herdr's must be declared
+      # here: it reports the session id so herdr can `claude --resume` the pane
+      # after a restart. The script itself is installed by herdr (needs python3).
+      SessionStart =
+        hook "clear"
+        ++ [
+          {
+            matcher = "^(startup|resume|clear|compact|fork)$";
+            hooks = [
+              {
+                type = "command";
+                command = "bash '$HOME/.claude/hooks/herdr-agent-state.sh' session";
+                timeout = 10;
+              }
+            ];
+          }
+        ];
       UserPromptSubmit = hook "working";
       # A tool ran, so any permission prompt was answered: back to working.
       PostToolUse = hook "working";

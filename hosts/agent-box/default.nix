@@ -9,6 +9,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }: let
   testVm = config.modules.server.testVm;
@@ -55,6 +56,9 @@ in {
         wantedBy = ["multi-user.target"];
         serviceConfig.RemainAfterExit = true;
       };
+
+      # deploy-rs smoke test (docs/deploy.md) - remove once deploys are proven.
+      environment.systemPackages = [pkgs.cowsay];
 
       services.qemuGuest.enable = true;
 
