@@ -1,5 +1,6 @@
 # images/iso.nix
 {
+  config,
   lib,
   pkgs,
   ...
@@ -17,6 +18,29 @@
     ../../hosts/common/core/regular-programs.nix
     ../../hosts/common/optional/1password.nix
   ];
+
+  ########################### REMOTE ACCESS (Tailscale) #########################
+  # Lets a freshly-booted live ISO join the tailnet, so you can install a machine
+  # you can't physically reach (e.g. a JetKVM at a relative's house). The auth key
+  # is deliberately NOT baked into the image: bring an ephemeral, pre-approved,
+  # tagged, single-use key and run this once on the JetKVM console:
+  #
+  #   sudo tailscale up --authkey=<tskey-auth-...> --ssh
+  #
+  # then, from your laptop: nixos-anywhere ... root@my-nixos-live
+  # See docs/remote-install.md.
+  services.tailscale.enable = true;
+  # Tailscale SSH: tailscaled answers port 22 *for tailnet traffic only*, authorised
+  # by your tailnet identity + the ACL's "ssh" rules (the default rule covers your
+  # own untagged devices). It does NOT touch sshd_config or authorized_keys: the
+  # ISO's own sshd still has your GitHub keys and openFirewall is on, so plain
+  # key-based `ssh root@<lan-ip>` keeps working when you're on the same LAN.
+  # The manual `tailscale up ... --ssh` in the docs is the guaranteed path; this
+  # re-applies it on every tailscaled start.
+  services.tailscale.extraSetFlags = ["--ssh"];
+  # Trust the tailnet so sshd / Tailscale SSH is reachable on the tailnet IP too.
+  networking.firewall.trustedInterfaces = ["tailscale0"];
+  networking.firewall.allowedUDPPorts = [config.services.tailscale.port];
 
   isoImage.volumeID = lib.mkForce "my-nixos-live";
   # `isoImage.isoName` was renamed to `image.fileName` in NixOS 25.05.
