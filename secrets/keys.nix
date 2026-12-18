@@ -26,6 +26,8 @@
     minecraft-server = null;
     john-laptop-test = "age1vslyu40979e67dhn7dc6qatrnjl4qrrk82pfajtlz9wv45mcraeqshrncp";
     agent-box = "age18g2sglq28a5f2mzxjzt9u3s77rudrk5ch3h6ld292w3vgdpu5gaqlaku5r";
+    # Photo server at dad's house. null until `sops-new-host dad-photos` runs.
+    dad-photos = null;
     # sops-new-host inserts new hosts above this line
   };
 }

@@ -6,9 +6,11 @@
 
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     #nixpkgs.url = "github:nixos/nixpkgs/nixos-24.11";
-    # The next two are for pinning to stable vs unstable regardless of what the above is set to
-    #nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-24.11";
-    #nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    # Pinned stable channel, used only by nixosConfigurations.dad-photos (the photo
+    # server at dad's house). It stays on a NixOS *release* so that box doesn't get
+    # breaking changes from unstable. See hosts/dad-photos/README.md.
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -91,6 +93,7 @@
 
   outputs = inputs @ {
     nixpkgs,
+    nixpkgs-stable,
     self,
     home-manager,
     plasma-manager,
@@ -267,6 +270,19 @@
         deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.agent-box;
     };
 
+    # Photo server at dad's house (docs/remote-install.md). Deploys go over
+    # Tailscale SSH; a longer confirm timeout because it's across the world.
+    deploy.nodes.dad-photos = {
+      hostname = "dad-photos"; # Tailscale MagicDNS
+      sshUser = "john";
+      user = "root";
+      magicRollback = true;
+      autoRollback = true;
+      confirmTimeout = 120;
+      profiles.system.path =
+        deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.dad-photos;
+    };
+
     # Flake checks for validation
     checks.x86_64-linux = let
       pkgs = import nixpkgs {system = "x86_64-linux";};
@@ -355,6 +371,20 @@
             system = "x86_64-linux";
           };
         }
+      ];
+    };
+
+    # Photo server at dad's house: Immich + Samba + CrashPlan. Built from the
+    # pinned *stable* channel (nixpkgs-stable, nixos-26.11) so it doesn't take
+    # breaking changes from unstable, and on the LTS kernel (see the host file).
+    # Headless, so no home-manager. See hosts/dad-photos/README.md and
+    # docs/remote-install.md. Not in `checks` (heavy) - test with:
+    #   nix build .#nixosConfigurations.dad-photos.config.system.build.vm
+    nixosConfigurations.dad-photos = nixpkgs-stable.lib.nixosSystem {
+      specialArgs = {inherit inputs system;};
+      modules = [
+        disko.nixosModules.disko
+        ./hosts/dad-photos/default.nix
       ];
     };
 

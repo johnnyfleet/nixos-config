@@ -29,6 +29,13 @@ creation_rules:
           - *yk-19256040
           - *yk-23457070
           - *agent-box
+  - path_regex: (^|/)secrets/dad-photos\.yaml$
+    key_groups:
+      - age:
+          - *breakglass
+          - *yk-17669500
+          - *yk-19256040
+          - *yk-23457070
   - path_regex: (^|/)secrets/john-laptop\.yaml$
     key_groups:
       - age:
